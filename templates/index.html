@@ -1,0 +1,74 @@
+<script>
+let recordsData = [];
+let currentPage = 1;
+const recordsPerPage = 5;
+
+// -------------------- 取得紀錄 --------------------
+async function fetchRecords() {
+    const res = await fetch("/api/records");
+    const data = await res.json();
+    recordsData = data.sort((a,b) => new Date(b.date) - new Date(a.date));
+    renderPage(1);
+    fetchStatistics();
+}
+
+// -------------------- 分頁顯示 --------------------
+function renderPage(page) {
+    currentPage = page;
+    const container = document.getElementById("records");
+    container.innerHTML = "";
+
+    const start = (page - 1) * recordsPerPage;
+    const end = start + recordsPerPage;
+    const pageData = recordsData.slice(start, end);
+
+    pageData.forEach(r => {
+        const div = document.createElement("div");
+        div.className = "card mb-3";
+        div.innerHTML = `
+            <div class="card-body">
+                <h5 class="card-title">${r.date}</h5>
+                <p>早餐: ${r.breakfast || ""}</p>
+                ${r.breakfast_img ? `<img src="/uploads/${r.breakfast_img}" width="150">` : ""}
+                <p>中餐: ${r.lunch || ""}</p>
+                ${r.lunch_img ? `<img src="/uploads/${r.lunch_img}" width="150">` : ""}
+                <p>晚餐: ${r.dinner || ""}</p>
+                ${r.dinner_img ? `<img src="/uploads/${r.dinner_img}" width="150">` : ""}
+                <p>運動: ${r.exercise || ""}</p>
+            </div>
+        `;
+        container.appendChild(div);
+    });
+    renderPagination();
+}
+
+// -------------------- 新增紀錄 --------------------
+document.getElementById("recordForm").addEventListener("submit", async (e)=>{
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+
+    try {
+        const res = await fetch("/api/records", {
+            method: "POST",
+            body: formData
+        });
+        if(res.ok){
+            const newRecord = await res.json();  // ✅ 新增這行，取得新增紀錄
+            alert("新增成功");
+            form.reset();
+
+            // ✅ 將新紀錄加到陣列最前面
+            recordsData.unshift(newRecord);
+            renderPage(1); // 重新渲染第一頁，最新紀錄顯示在最上方
+
+            fetchStatistics(); // 更新統計
+        } else {
+            alert("新增失敗");
+        }
+    } catch(err){
+        console.error(err);
+        alert("發生錯誤");
+    }
+});
+</script>

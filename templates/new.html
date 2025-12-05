@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <title>新增飲食紀錄</title>
+</head>
+<body>
+    <h1>新增飲食紀錄</h1>
+    <a href="{{ url_for('index') }}">返回首頁</a>
+    <hr>
+
+    <form method="POST">
+        <label>日期：</label>
+        <input type="date" name="date" value="{{ today }}" required><br><br>
+
+        <label>早餐：</label><br>
+        <textarea name="breakfast" rows="2" cols="40"></textarea><br><br>
+
+        <label>中餐：</label><br>
+        <textarea name="lunch" rows="2" cols="40"></textarea><br><br>
+
+        <label>晚餐：</label><br>
+        <textarea name="dinner" rows="2" cols="40"></textarea><br><br>
+
+        <label>運動：</label><br>
+        <textarea name="exercise" rows="2" cols="40"></textarea><br><br>
+
+        <button type="submit">新增</button>
+    </form>
+</body>
+</html>
